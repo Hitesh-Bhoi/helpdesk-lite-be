@@ -13,7 +13,7 @@ export const login: RequestHandler = async (req, res) => {
   res.status(200).json({ success: true, message: "Login successful", data: result });
 };
 
-export const me: RequestHandler = async (req, res, next) => {
+export const getCurrentUser: RequestHandler = async (req, res, next) => {
   if (!req.user) return next(new ApiError(401, "Authentication required"));
   res.status(200).json({ success: true, message: "Profile retrieved successfully", data: { user: req.user } });
 };

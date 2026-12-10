@@ -30,7 +30,7 @@ export const createServer = () => {
   return app;
 };
 
-export const serverConfig = () => {
+export const startServer = () => {
   const app = createServer();
   return app.listen(env.port, () => {
     console.log(`Server is running on port ${env.port}`);

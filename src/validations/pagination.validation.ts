@@ -1,20 +1,20 @@
 import { z } from "zod";
 
-const pageValue = z
+const pageParamSchema = z
   .string()
   .regex(/^[1-9]\d*$/, "Page must be a positive integer")
   .transform(Number)
   .pipe(z.number().int().max(1_000_000, "Page is too large"));
 
-const limitValue = z
+const limitParamSchema = z
   .string()
   .regex(/^[1-9]\d*$/, "Limit must be a positive integer")
   .transform(Number)
   .pipe(z.number().int().max(100, "Limit cannot exceed 100"));
 
 export const paginationQueryFields = {
-  page: pageValue.optional(),
-  limit: limitValue.optional(),
+  page: pageParamSchema.optional(),
+  limit: limitParamSchema.optional(),
 };
 
 export const validatePaginationBounds = <T extends { page?: number; limit?: number }>(

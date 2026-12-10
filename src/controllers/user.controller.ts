@@ -14,9 +14,11 @@ export const listUsers: RequestHandler = async (_req, res) => {
   });
 };
 
-export const updateRole: RequestHandler = async (req, res, next) => {
+export const updateUserRole: RequestHandler = async (req, res, next) => {
   if (!req.user) return next(new ApiError(401, "Authentication required"));
   const { role } = req.body as UpdateUserRoleInput;
-  const user = await userService.updateUserRole(req.user.id, req.params.userId, role);
+  const userId = req.params.userId;
+  if (typeof userId !== "string") return next(new ApiError(400, "Invalid user ID"));
+  const user = await userService.updateUserRole(req.user.id, userId, role);
   res.status(200).json({ success: true, message: "User role updated successfully", data: { user } });
 };

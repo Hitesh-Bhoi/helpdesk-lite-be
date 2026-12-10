@@ -1,16 +1,22 @@
-import type { RequestHandler } from "express";
+import type { NextFunction, Request, RequestHandler, Response } from "express";
 import * as ticketService from "../services/ticket.service";
 import { ApiError } from "../utils/api-error";
 import type { CommentListQuery, CreateCommentInput } from "../validations/comment.validation";
 import type { CreateTicketInput, TicketListQuery, UpdateTicketStatusInput } from "../validations/ticket.validation";
 
-export const createTicket: RequestHandler = async (req, res, next) => {
+const getRequiredRouteParam = (req: Request, name: string): string => {
+  const value = req.params[name];
+  if (typeof value !== "string") throw new ApiError(400, `Invalid ${name}`);
+  return value;
+};
+
+export const createTicket: RequestHandler = async (req: Request, res: Response, next: NextFunction) => {
   if (!req.user) return next(new ApiError(401, "Authentication required"));
   const ticket = await ticketService.createTicket(req.user.id, req.body as CreateTicketInput);
   res.status(201).json({ success: true, message: "Ticket created successfully", data: { ticket } });
 };
 
-export const listTickets: RequestHandler = async (req, res, next) => {
+export const listTickets: RequestHandler = async (req: Request, res: Response, next: NextFunction) => {
   if (!req.user) return next(new ApiError(401, "Authentication required"));
   const query = res.locals.validatedQuery as TicketListQuery;
   const result = await ticketService.listTickets(req.user.id, req.user.role, query);
@@ -22,35 +28,37 @@ export const listTickets: RequestHandler = async (req, res, next) => {
   });
 };
 
-export const getTicket: RequestHandler = async (req, res, next) => {
+export const getTicket: RequestHandler = async (req: Request, res: Response, next: NextFunction) => {
   if (!req.user) return next(new ApiError(401, "Authentication required"));
-  const ticket = await ticketService.getTicket(req.params.ticketId, req.user.id, req.user.role);
+  const ticket = await ticketService.getTicket(getRequiredRouteParam(req, "ticketId"), req.user.id, req.user.role);
   res.status(200).json({ success: true, message: "Ticket retrieved successfully", data: { ticket } });
 };
 
-export const deleteTicket: RequestHandler = async (req, res, next) => {
+export const deleteTicket: RequestHandler = async (req: Request, res: Response, next: NextFunction) => {
   if (!req.user) return next(new ApiError(401, "Authentication required"));
-  await ticketService.deleteOwnOpenTicket(req.params.ticketId, req.user.id);
+  await ticketService.deleteOwnOpenTicket(getRequiredRouteParam(req, "ticketId"), req.user.id);
   res.status(200).json({ success: true, message: "Ticket deleted successfully" });
 };
 
-export const assignTicketToSelf: RequestHandler = async (req, res, next) => {
+export const assignTicketToSelf: RequestHandler = async (req: Request, res: Response, next: NextFunction) => {
   if (!req.user) return next(new ApiError(401, "Authentication required"));
-  const ticket = await ticketService.assignTicketToSelf(req.params.ticketId, req.user.id);
+  const ticket = await ticketService.assignTicketToSelf(getRequiredRouteParam(req, "ticketId"), req.user.id);
   res.status(200).json({ success: true, message: "Ticket assigned successfully", data: { ticket } });
 };
 
-export const updateTicketStatus: RequestHandler = async (req, res, next) => {
+export const updateTicketStatus: RequestHandler = async (req: Request, res: Response, next: NextFunction) => {
   if (!req.user) return next(new ApiError(401, "Authentication required"));
   const { status } = req.body as UpdateTicketStatusInput;
-  const ticket = await ticketService.updateTicketStatus(req.params.ticketId, status);
+  const ticket = await ticketService.updateTicketStatus(getRequiredRouteParam(req, "ticketId"), status);
   res.status(200).json({ success: true, message: "Ticket status updated successfully", data: { ticket } });
 };
 
-export const listTicketComments: RequestHandler = async (req, res, next) => {
+export const listTicketComments: RequestHandler = async (req: Request, res: Response, next: NextFunction) => {
   if (!req.user) return next(new ApiError(401, "Authentication required"));
   const query = res.locals.validatedQuery as CommentListQuery;
-  const result = await ticketService.listTicketComments(req.params.ticketId, req.user.id, req.user.role, query);
+  const result = await ticketService.listTicketComments(
+    getRequiredRouteParam(req, "ticketId"), req.user.id, req.user.role, query,
+  );
   res.status(200).json({
     success: true,
     message: "Comments retrieved successfully",
@@ -59,10 +67,10 @@ export const listTicketComments: RequestHandler = async (req, res, next) => {
   });
 };
 
-export const createTicketComment: RequestHandler = async (req, res, next) => {
+export const createTicketComment: RequestHandler = async (req: Request, res: Response, next: NextFunction) => {
   if (!req.user) return next(new ApiError(401, "Authentication required"));
   const comment = await ticketService.createTicketComment(
-    req.params.ticketId,
+    getRequiredRouteParam(req, "ticketId"),
     req.user.id,
     req.user.role,
     req.body as CreateCommentInput,

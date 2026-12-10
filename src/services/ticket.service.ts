@@ -1,6 +1,5 @@
 import { TicketPriority, TicketStatus } from "../constants/ticket";
 import mongoose from "mongoose";
-import type { FilterQuery } from "mongoose";
 import { Comment } from "../models/comment.model";
 import { Ticket, type ITicket } from "../models/ticket.model";
 import { ApiError } from "../utils/api-error";
@@ -21,8 +20,9 @@ export const createTicket = async (requesterId: string, input: CreateTicketInput
 export const listTickets = async (userId: string, role: UserRole, query: TicketListQuery) => {
   const page = query.page ?? 1;
   const limit = query.limit ?? 10;
-  const filter: FilterQuery<ITicket> = {};
+  const filter: mongoose.QueryFilter<ITicket> = {};
 
+  // Scope employee queries in MongoDB itself to prevent cross-user ticket disclosure.
   if (role === UserRole.EMPLOYEE) {
     filter.requester = new mongoose.Types.ObjectId(userId);
   }
@@ -64,6 +64,7 @@ export const deleteOwnOpenTicket = async (ticketId: string, requesterId: string)
 
   try {
     deleted = await session.withTransaction(async () => {
+      // Ownership and open status are checked in the delete itself; comment cleanup commits with it.
       const ticket = await Ticket.findOneAndDelete({
         _id: ticketId,
         requester: requesterId,
@@ -82,13 +83,14 @@ export const deleteOwnOpenTicket = async (ticketId: string, requesterId: string)
 };
 
 export const assignTicketToSelf = async (ticketId: string, userId: string) => {
+  // The conditional update makes claiming atomic and prevents taking another user's assignment.
   const ticket = await Ticket.findOneAndUpdate(
     {
       _id: ticketId,
       $or: [{ assignee: null }, { assignee: userId }],
     },
     { $set: { assignee: userId } },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
 
   if (ticket) return ticket;
@@ -99,6 +101,7 @@ export const assignTicketToSelf = async (ticketId: string, userId: string) => {
 };
 
 export const updateTicketStatus = async (ticketId: string, requestedStatus: UpdateTicketStatusInput["status"]) => {
+  // Include the prior state in the update filter so concurrent requests cannot skip or reverse transitions.
   const allowedCurrentStatuses = requestedStatus === TicketStatus.IN_PROGRESS
     ? [TicketStatus.OPEN, TicketStatus.IN_PROGRESS]
     : requestedStatus === TicketStatus.RESOLVED
@@ -108,7 +111,7 @@ export const updateTicketStatus = async (ticketId: string, requestedStatus: Upda
   const ticket = await Ticket.findOneAndUpdate(
     { _id: ticketId, status: { $in: allowedCurrentStatuses } },
     { $set: { status: requestedStatus } },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
   if (ticket) return ticket;
 
@@ -119,6 +122,7 @@ export const updateTicketStatus = async (ticketId: string, requestedStatus: Upda
 };
 
 const accessibleTicketFilter = (ticketId: string, userId: string, role: UserRole) =>
+  // Combine ownership with the ticket ID so inaccessible employee tickets look like missing tickets.
   role === UserRole.EMPLOYEE
     ? { _id: ticketId, requester: userId }
     : { _id: ticketId };
@@ -159,6 +163,7 @@ export const createTicketComment = async (
 
   try {
     commentId = await session.withTransaction(async () => {
+      // Validate access and insert in one transaction so a deleted/inaccessible ticket cannot gain a comment.
       const ticket = await Ticket.findOne(accessibleTicketFilter(ticketId, userId, role))
         .select("_id")
         .session(session)

@@ -1,9 +1,9 @@
-import { dbConfig } from "./config/db";
-import { serverConfig } from "./config/server";
+import { connectDatabase } from "./config/db";
+import { startServer } from "./config/server";
 
 const bootstrap = async () => {
-  await dbConfig();
-  serverConfig();
+  await connectDatabase();
+  startServer();
 };
 bootstrap().catch((error: unknown) => {
   const errorName = error instanceof Error ? error.name : "UnknownError";

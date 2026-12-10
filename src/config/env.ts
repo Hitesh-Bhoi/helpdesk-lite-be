@@ -19,6 +19,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 }
 
 const jwtSecret = required("JWT_SECRET");
+// Enforce a non-placeholder secret at startup instead of allowing a known sample value to sign tokens.
 if (
   jwtSecret.length < 32 ||
   jwtSecret === "replace-with-a-random-secret-at-least-32-characters-long"
@@ -27,6 +28,7 @@ if (
 }
 
 const jwtExpiresIn = process.env.JWT_EXPIRES_IN ?? "1h";
+// Validate the duration before the first login so bad configuration fails during startup.
 if (!/^[1-9]\d*(s|m|h|d|w|y)$/.test(jwtExpiresIn)) {
   throw new Error("JWT_EXPIRES_IN must be a positive duration such as 15m, 1h, or 7d");
 }

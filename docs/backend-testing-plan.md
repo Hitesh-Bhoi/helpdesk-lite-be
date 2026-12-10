@@ -1,6 +1,12 @@
 # HelpDesk Lite backend testing plan
 
-This document describes the backend test coverage to add. It is a plan only: no test code has been added and no tests, lint, builds, or verification commands have been run.
+This document describes backend test coverage. A partial automated suite has been added and run; the status and remaining scenarios are recorded below.
+
+## Initial automated coverage
+
+The plan has now been started with `test/api.test.ts`, using Node's test runner, Supertest, and an isolated MongoDB replica set. The executed suite currently covers signup role rejection and duplicate email, safe profiles, employee ticket isolation, assignment success/conflict, status authorization and transitions, comment access and author projection, open-ticket/comment deletion, invalid auth, ticket/user/comment pagination, role updates, and concurrent last-admin demotions. The latest run passed all 5 reported tests (including nested cases).
+
+Remaining planned coverage includes seed-script behavior, concurrent duplicate signup and ticket claims, expired-token and malformed-ID cases, broad validation boundaries, pagination/filter/sort combinations, CORS/Helmet and payload limits, transaction rollback/failure paths, and production error/log redaction. Add these cases before treating this plan as fully covered.
 
 ## Test environment
 

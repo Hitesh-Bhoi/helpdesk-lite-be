@@ -9,6 +9,6 @@ const router = Router();
 
 router.post("/signup", authRateLimiter, validateBody(signupSchema), authController.signup);
 router.post("/login", authRateLimiter, validateBody(loginSchema), authController.login);
-router.get("/me", authenticate, authController.me);
+router.get("/me", authenticate, authController.getCurrentUser);
 
 export default router;

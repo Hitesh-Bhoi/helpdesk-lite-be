@@ -35,7 +35,7 @@ export const updateUserRole = async (
       const lock = await User.findOneAndUpdate(
         { role: UserRole.ADMIN },
         { $inc: { __v: 1 } },
-        { session, new: true },
+        { session, returnDocument: "after" },
       ).sort({ _id: 1 }).select("_id");
 
       if (!lock) throw new ApiError(409, "No administrator account is available");
@@ -58,7 +58,7 @@ export const updateUserRole = async (
       updatedUser = await User.findByIdAndUpdate(
         targetId,
         { $set: { role: requestedRole } },
-        { new: true, runValidators: true, session },
+        { returnDocument: "after", runValidators: true, session },
       ).select("name email role createdAt updatedAt");
     });
   } finally {

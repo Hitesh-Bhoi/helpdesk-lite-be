@@ -14,7 +14,7 @@ router.patch(
   "/:userId/role",
   validateParams(userIdParamsSchema),
   validateBody(updateUserRoleSchema),
-  userController.updateRole,
+  userController.updateUserRole,
 );
 
 export default router;

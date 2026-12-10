@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { dbConfig } from "../config/db";
+import { connectDatabase } from "../config/db";
 import { User } from "../models/user.model";
 import { signupSchema } from "../validations/auth.validation";
 import { UserRole } from "../utils/types";
@@ -11,7 +11,7 @@ const seedAdmin = async () => {
     password: process.env.ADMIN_PASSWORD,
   });
 
-  await dbConfig();
+  await connectDatabase();
 
   const existingUser = await User.findOne({ email: credentials.email }).select("role");
   if (existingUser) {

@@ -57,6 +57,7 @@ const userSchema = new mongoose.Schema<IUser>(
 );
 
 userSchema.pre("save", async function (this: UserDocument) {
+  // Hash only changed passwords so ordinary profile/role saves cannot re-hash stored hashes.
   if (!this.isModified("password")) return;
   this.password = await hashPassword(this.password);
 });
