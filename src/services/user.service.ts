@@ -10,6 +10,7 @@ export const listUsers = async (query: UserListQuery) => {
   const limit = query.limit ?? 10;
   const skip = (page - 1) * limit;
   const [users, totalRecords] = await Promise.all([
+    // Select only public profile fields; password hashes never enter the response path.
     User.find()
       .select("name email role createdAt updatedAt")
       .sort({ createdAt: -1, _id: -1 })
@@ -41,6 +42,7 @@ export const updateUserRole = async (
       if (!lock) throw new ApiError(409, "No administrator account is available");
 
       const actor = await User.findById(actorId).select("role").session(session);
+      // Recheck the actor inside the transaction so a stale request cannot change roles after demotion.
       if (!actor || actor.role !== UserRole.ADMIN) {
         throw new ApiError(403, "Administrator access is required");
       }
@@ -49,6 +51,7 @@ export const updateUserRole = async (
       if (!target) throw new ApiError(404, "User not found");
 
       if (target.role === UserRole.ADMIN && requestedRole !== UserRole.ADMIN) {
+        // Keep at least one administrator even when multiple role changes arrive concurrently.
         const administratorCount = await User.countDocuments({ role: UserRole.ADMIN }).session(session);
         if (administratorCount <= 1) {
           throw new ApiError(409, "The last administrator cannot be removed");

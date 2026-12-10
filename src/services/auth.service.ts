@@ -13,6 +13,7 @@ const toSafeUser = (user: { id: string; name: string; email: string; role: strin
   updatedAt: user.updatedAt,
 });
 
+// Public signup deliberately omits role input so every new account starts as an employee.
 export const signup = async (input: SignupInput) => {
   const existingUser = await User.exists({ email: input.email });
   if (existingUser) throw new ApiError(409, "An account with this email already exists");
@@ -23,6 +24,7 @@ export const signup = async (input: SignupInput) => {
 };
 
 export const login = async (input: LoginInput) => {
+  // Password is selected explicitly only for comparison and is never included in the returned profile.
   const user = await User.findOne({ email: input.email }).select("+password");
   if (!user || !(await comparePassword(input.password, user.password))) {
     throw new ApiError(401, "Invalid email or password");

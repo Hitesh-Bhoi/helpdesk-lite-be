@@ -10,6 +10,7 @@ import type { CreateTicketInput, TicketListQuery, UpdateTicketStatusInput } from
 import { getPaginationMetadata } from "../utils/pagination";
 
 export const createTicket = async (requesterId: string, input: CreateTicketInput) =>
+  // Requester identity comes from the verified token, not from client input.
   Ticket.create({
     title: input.title,
     description: input.description,
@@ -38,6 +39,7 @@ export const listTickets = async (userId: string, role: UserRole, query: TicketL
   const sortField = query.sortBy ?? "createdAt";
   const skip = (page - 1) * limit;
   const [tickets, totalRecords] = await Promise.all([
+    // lean() keeps list reads lightweight because these results are not mutated as documents.
     Ticket.find(filter)
       .sort({ [sortField]: direction, _id: direction })
       .skip(skip)
@@ -140,6 +142,7 @@ export const listTicketComments = async (
   const limit = query.limit ?? 10;
   const skip = (page - 1) * limit;
   const [comments, totalRecords] = await Promise.all([
+    // Fetch the page and count concurrently while keeping both operations database-bounded.
     Comment.find({ ticket: ticket._id })
       .sort({ createdAt: 1, _id: 1 })
       .skip(skip)
@@ -171,6 +174,7 @@ export const createTicketComment = async (
       if (!ticket) throw new ApiError(404, "Ticket not found");
 
       const [comment] = await Comment.create(
+        // The author is derived from the authenticated request and cannot be mass-assigned.
         [{ ticket: ticket._id, author: userId, content: input.content }],
         { session },
       );

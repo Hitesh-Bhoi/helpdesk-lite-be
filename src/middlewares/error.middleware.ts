@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 import { ZodError } from "zod";
 import { ApiError } from "../utils/api-error";
-import { env } from "../config/env";
+import "dotenv/config";
 
 export const notFoundHandler: RequestHandler = (_req, _res, next) => {
   next(new ApiError(404, "Route not found"));
@@ -70,7 +70,7 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   }
 
   // Keep internal errors out of client responses; details may contain database information.
-  if (env.nodeEnv !== "production") {
+  if ((process.env.NODE_ENV || "development") !== "production") {
     const errorName = error instanceof Error ? error.name : "UnknownError";
     const errorCode = typeof requestError?.code === "string" || typeof requestError?.code === "number"
       ? requestError.code

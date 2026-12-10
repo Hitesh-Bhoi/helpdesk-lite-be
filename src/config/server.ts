@@ -1,7 +1,7 @@
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
-import { env } from "./env";
+import "dotenv/config";
 import { errorHandler, notFoundHandler } from "../middlewares/error.middleware";
 import authRoutes from "../routes/auth.routes";
 import ticketRoutes from "../routes/ticket.routes";
@@ -9,12 +9,13 @@ import userRoutes from "../routes/user.routes";
 
 export const createServer = () => {
   const app = express();
+  const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost:3000").split(",").map((origin) => origin.trim()).filter(Boolean);
   app.disable("x-powered-by");
   app.use(helmet());
   // Browser requests are accepted only from configured frontend origins.
   app.use(cors({
     origin: (origin, callback) => {
-      if (!origin || env.corsOrigins.includes(origin)) return callback(null, true);
+      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
       return callback(new Error("Origin is not allowed by CORS"));
     },
   }));
@@ -35,7 +36,8 @@ export const createServer = () => {
 
 export const startServer = () => {
   const app = createServer();
-  return app.listen(env.port, () => {
-    console.log(`Server is running on port ${env.port}`);
+  const port = Number(process.env.PORT) || 5000;
+  return app.listen(port, () => {
+    console.log(`Server is running on port ${port}`);
   });
 };

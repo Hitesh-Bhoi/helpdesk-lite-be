@@ -47,10 +47,10 @@ The server defaults to port `5000`. `GET /api/health` returns an API health resp
 | --- | --- | --- |
 | `PORT` | No | HTTP port; defaults to `5000` |
 | `NODE_ENV` | No | `development`, `test`, or `production`; defaults to `development` |
-| `MONGODB_URI` | Yes | MongoDB connection string |
-| `JWT_SECRET` | Yes | Random secret with at least 32 characters; known example placeholder is rejected |
+| `MONGODB_URI` | No | MongoDB connection string; defaults to local `helpdesk` database |
+| `JWT_SECRET` | No | JWT signing secret; use a strong value in production, with a development fallback |
 | `JWT_EXPIRES_IN` | No | Positive duration such as `15m`, `1h`, or `7d`; defaults to `1h` |
-| `BCRYPT_SALT_ROUNDS` | No | Integer from 10 to 14; defaults to `12` |
+| `BCRYPT_SALT_ROUNDS` | No | Bcrypt cost setting; defaults to `10` |
 | `CORS_ORIGIN` | No | Comma-separated allowed browser origins; defaults to `http://localhost:3000` |
 | `ADMIN_NAME` | Seed only | Initial administrator's name |
 | `ADMIN_EMAIL` | Seed only | Initial administrator's email |

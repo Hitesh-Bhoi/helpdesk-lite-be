@@ -4,6 +4,7 @@ import request from "supertest";
 import type { Express } from "express";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 
+// Test suite for the API, covering authentication, ticket management, user management, and related functionalities.
 let replSet: MongoMemoryReplSet;
 let app: Express;
 let mongoose: typeof import("mongoose").default;
@@ -22,6 +23,7 @@ before(async () => {
   process.env.BCRYPT_SALT_ROUNDS = "10";
   process.env.NODE_ENV = "test";
 
+// Dynamically import modules to ensure they are loaded after the environment variables are set.
   const [{ createServer }, { connectDatabase }, mongooseModule, userModule, ticketModule, commentModule, roleModule, jwtModule] = await Promise.all([
     import("../src/config/server.js"),
     import("../src/config/db.js"),
@@ -51,28 +53,33 @@ after(async () => {
   await replSet.stop();
 });
 
+// Clear the database collections for users, tickets, and comments to ensure a clean state before each test.
 const clearDatabase = async () => {
   await Promise.all([User.deleteMany({}), Ticket.deleteMany({}), Comment.deleteMany({})]);
 };
 
+// Helper functions for signing up users, logging in, and generating access tokens for tests.
 const signup = (email: string) => request(app).post("/api/auth/signup").send({
   name: "Test Employee",
   email,
   password: "SecurePass123",
 });
 
+// Helper function to log in a user and retrieve the access token for authenticated requests.
 const login = async (email: string) => {
   const response = await request(app).post("/api/auth/login").send({ email, password: "SecurePass123" });
   assert.equal(response.status, 200, JSON.stringify(response.body));
   return response.body.data.accessToken as string;
 };
 
+// Helper function to retrieve a valid access token for a user by email, used for authenticated requests in tests.
 const tokenFor = async (email: string) => {
   const user = await User.findOne({ email }).select("_id");
   assert.ok(user);
   return createAccessToken(user.id);
 };
 
+// Test case covering authentication, ticket ownership, assignment, status transitions, and comment management.
 test("authentication, ticket ownership, assignment, status, and comments", async (t) => {
   await clearDatabase();
 
@@ -186,6 +193,7 @@ test("authentication, ticket ownership, assignment, status, and comments", async
   });
 });
 
+// Test case covering user management, role changes, and ensuring that the last administrator cannot be demoted.
 test("admin user management protects roles and the last administrator", async () => {
   await clearDatabase();
   const admin = await User.create({ name: "Test Admin", email: "admin@example.com", password: "SecurePass123", role: UserRole.ADMIN });

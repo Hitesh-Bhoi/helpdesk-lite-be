@@ -1,6 +1,7 @@
 import { connectDatabase } from "./config/db";
 import { startServer } from "./config/server";
 
+// Bootstrap the application by connecting to the database and starting the server.
 const bootstrap = async () => {
   // Do not accept requests until the database connection is established.
   await connectDatabase();

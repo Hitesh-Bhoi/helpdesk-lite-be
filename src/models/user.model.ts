@@ -28,11 +28,13 @@ const userSchema = new mongoose.Schema<IUser>(
       trim: true,
     },
     password: {
+      // Password hashes are loaded only explicitly for login and are never serialized by default.
       type: String,
       required: true,
       select: false,
     },
     role: {
+      // Public registration relies on this employee default; elevated roles are assigned by admins.
       type: String,
       enum: Object.values(UserRole),
       default: UserRole.EMPLOYEE,
@@ -40,6 +42,7 @@ const userSchema = new mongoose.Schema<IUser>(
     },
   },
   {
+    // Mongoose manages createdAt and updatedAt for auditability.
     timestamps: true,
     toJSON: {
       transform: (_document, result) => {
@@ -63,6 +66,7 @@ userSchema.pre("save", async function (this: UserDocument) {
 });
 
 userSchema.index({ role: 1, _id: 1 });
+// Supports admin role checks and paginated user listings.
 userSchema.index({ createdAt: -1, _id: -1 });
 
 export const User =

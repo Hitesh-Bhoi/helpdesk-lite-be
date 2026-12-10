@@ -8,8 +8,11 @@ import { updateUserRoleSchema, userIdParamsSchema, userListQuerySchema } from ".
 
 const router = Router();
 
+// Every user-management route requires authentication and administrator authorization.
 router.use(authenticate, authorizeRoles(UserRole.ADMIN));
+// User listing returns only safe fields and supports bounded pagination.
 router.get("/", validateQuery(userListQuerySchema), userController.listUsers);
+// Role changes validate both the target ID and requested role before the service transaction.
 router.patch(
   "/:userId/role",
   validateParams(userIdParamsSchema),

@@ -1,8 +1,8 @@
 import mongoose from "mongoose";
-import { env } from "./env";
+import "dotenv/config";
 
 export const connectDatabase = async () => {
-  // Ticket/comment cleanup and last-admin protection rely on MongoDB transactions.
-  await mongoose.connect(env.mongodbUri);
+  // mongodb connection
+  await mongoose.connect(process.env.MONGODB_URI || "mongodb://localhost:27017/helpdesk");
   console.log("Connected to MongoDB");
 };

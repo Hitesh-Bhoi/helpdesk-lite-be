@@ -15,6 +15,7 @@ import { commentListQuerySchema } from "../validations/comment.validation";
 
 const router = Router();
 
+// Only employees may create tickets; requester identity comes from authenticate.
 router.post(
   "/",
   authenticate,
@@ -22,6 +23,7 @@ router.post(
   validateBody(createTicketSchema),
   ticketController.createTicket,
 );
+// Listing scope is enforced in the service: employees see their own tickets, agents/admins see all.
 router.get(
   "/",
   authenticate,
@@ -29,6 +31,7 @@ router.get(
   validateQuery(ticketListQuerySchema),
   ticketController.listTickets,
 );
+// Resource access is checked after validating the ticket ObjectId.
 router.get(
   "/:ticketId",
   authenticate,
@@ -36,6 +39,7 @@ router.get(
   validateParams(ticketIdParamsSchema),
   ticketController.getTicket,
 );
+// The service atomically limits deletion to the caller's own open tickets.
 router.delete(
   "/:ticketId",
   authenticate,
@@ -43,6 +47,7 @@ router.delete(
   validateParams(ticketIdParamsSchema),
   ticketController.deleteTicket,
 );
+// Agents and admins can claim only themselves; the empty-body validator blocks assignee injection.
 router.patch(
   "/:ticketId/assign",
   authenticate,
@@ -51,6 +56,7 @@ router.patch(
   validateEmptyBody,
   ticketController.assignTicketToSelf,
 );
+// Agents and admins may advance the ticket through its allowed status lifecycle.
 router.patch(
   "/:ticketId/status",
   authenticate,
@@ -59,6 +65,7 @@ router.patch(
   validateBody(updateTicketStatusSchema),
   ticketController.updateTicketStatus,
 );
+// Comment reads require access to the parent ticket before pagination is applied.
 router.get(
   "/:ticketId/comments",
   authenticate,
@@ -67,6 +74,7 @@ router.get(
   validateQuery(commentListQuerySchema),
   ticketController.listTicketComments,
 );
+// Comment authorship is derived from the authenticated user, with content validated at the boundary.
 router.post(
   "/:ticketId/comments",
   authenticate,
