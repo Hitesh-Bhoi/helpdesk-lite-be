@@ -5,6 +5,7 @@ import type { CommentListQuery, CreateCommentInput } from "../validations/commen
 import type { CreateTicketInput, TicketListQuery, UpdateTicketStatusInput } from "../validations/ticket.validation";
 
 const getRequiredRouteParam = (req: Request, name: string): string => {
+  // Express 5 types decoded params as string|string[]; routes validate these params before dispatch.
   const value = req.params[name];
   if (typeof value !== "string") throw new ApiError(400, `Invalid ${name}`);
   return value;

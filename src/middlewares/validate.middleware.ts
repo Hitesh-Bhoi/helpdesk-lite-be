@@ -13,6 +13,7 @@ export const validateBody = (schema: ZodType): RequestHandler => (req, res, next
 };
 
 export const validateEmptyBody: RequestHandler = validateBody(
+  // Assignment derives its assignee from req.user, so callers must not submit fields.
   z.union([z.undefined(), z.object({}).strict()]),
 );
 
@@ -31,6 +32,7 @@ export const validateQuery = (schema: ZodType): RequestHandler => (req, res, nex
     return next(new ApiError(400, result.error.issues[0]?.message ?? "Invalid query parameters"));
   }
 
+  // Express exposes req.query as a getter; keep its parsed, transformed value in locals for controllers.
   res.locals.validatedQuery = result.data;
   next();
 };

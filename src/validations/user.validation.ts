@@ -8,6 +8,7 @@ export const userIdParamsSchema = z
 
 export const updateUserRoleSchema = z
   .object({ role: z.enum(UserRole) })
+  // Prevent mass assignment of other user fields through the role-management endpoint.
   .strict();
 
 export const userListQuerySchema = z

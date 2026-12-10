@@ -3,6 +3,7 @@ import { z } from "zod";
 const passwordSchema = z
   .string()
   .min(8, "Password must be at least 8 characters long")
+  // bcrypt processes at most 72 bytes, so validate UTF-8 byte length before hashing.
   .refine((password) => new TextEncoder().encode(password).length <= 72, {
     message: "Password must be no more than 72 bytes",
   })

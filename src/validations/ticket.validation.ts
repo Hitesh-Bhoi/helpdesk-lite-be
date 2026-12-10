@@ -8,6 +8,7 @@ export const createTicketSchema = z
     description: z.string().trim().min(1, "Description is required").max(5000),
     priority: z.enum(TicketPriority).default(TicketPriority.MEDIUM),
   })
+  // Reject protected fields such as requester, assignee, and status rather than silently ignoring them.
   .strict();
 
 export const ticketIdParamsSchema = z

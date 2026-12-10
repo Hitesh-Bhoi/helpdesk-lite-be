@@ -1,5 +1,6 @@
 import {rateLimit} from "express-rate-limit";
 
+// Signup and login share this per-IP window to slow brute-force and account-creation attempts.
 export const authRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,

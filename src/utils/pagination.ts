@@ -1,4 +1,5 @@
 export const getPaginationMetadata = (page: number, limit: number, totalRecords: number) => {
+  // Empty result sets intentionally report zero pages; page/limit still reflect the request.
   const totalPages = Math.ceil(totalRecords / limit);
   return {
     page,
