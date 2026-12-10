@@ -5,5 +5,7 @@ import "dotenv/config";
 export const hashPassword = (password: string): Promise<string> =>
   bcrypt.hash(password, Number(process.env.BCRYPT_SALT_ROUNDS) || 10);
 
-export const comparePassword = (password: string, passwordHash: string): Promise<boolean> =>
-  bcrypt.compare(password, passwordHash);
+export const comparePassword = (
+  password: string,
+  passwordHash: string,
+): Promise<boolean> => bcrypt.compare(password, passwordHash);

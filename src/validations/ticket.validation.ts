@@ -1,11 +1,18 @@
 import { z } from "zod";
-import { TicketPriority, TicketStatus } from "../constants/ticket";
-import { paginationQueryFields, validatePaginationBounds } from "./pagination.validation";
+import { TicketPriority, TicketStatus } from "../types/ticket";
+import {
+  paginationQueryFields,
+  validatePaginationBounds,
+} from "./pagination.validation";
 
 // Validation schemas for ticket-related inputs (creating a ticket, updating status, and listing tickets).
 export const createTicketSchema = z
   .object({
-    title: z.string().trim().min(3, "Title must be at least 3 characters long").max(160),
+    title: z
+      .string()
+      .trim()
+      .min(3, "Title must be at least 3 characters long")
+      .max(160),
     description: z.string().trim().min(1, "Description is required").max(5000),
     priority: z.enum(TicketPriority).default(TicketPriority.MEDIUM),
   })

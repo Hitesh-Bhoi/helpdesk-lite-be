@@ -20,7 +20,9 @@ export const paginationQueryFields = {
 };
 
 // Custom validation function to ensure that the requested page offset does not exceed 1,000,000 records.
-export const validatePaginationBounds = <T extends { page?: number; limit?: number }>(
+export const validatePaginationBounds = <
+  T extends { page?: number; limit?: number },
+>(
   query: T,
   context: z.RefinementCtx,
 ) => {

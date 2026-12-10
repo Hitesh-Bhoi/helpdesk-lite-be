@@ -18,20 +18,20 @@ Remaining planned coverage includes seed-script behavior, concurrent duplicate s
 
 ## Authentication
 
-| Scenario | Expected result |
-| --- | --- |
-| Signup with valid name, email, and strong password | `201`; employee profile returned |
-| Signup with email in mixed case, then repeat with normalized case | First succeeds; duplicate returns `409` |
-| Signup includes `role`, extra field, missing field, malformed email, whitespace-only name, short/weak password, or password over 72 UTF-8 bytes | `400`; no account created |
-| Concurrent signups use the same email | Exactly one account created; losing request gets `409` |
-| Stored password is inspected through a database query | Value is a bcrypt hash and differs from submitted plaintext |
-| Normal user queries, signup, login, and `/me` response are inspected | Password is not returned |
-| Login with correct credentials | `200`; signed token and safe profile returned |
-| Login with unknown email or wrong password | Same generic `401` response |
-| Login email casing/outer whitespace differs | Normalized lookup succeeds |
-| Login with missing/empty password or unknown fields | `400` |
-| `/me` with a valid token | `200`; profile and current database role returned |
-| `/me` without Bearer token, malformed token, wrong algorithm/signature, missing subject/expiration, expired token, malformed subject ID, or deleted user | `401` |
+| Scenario                                                                                                                                                 | Expected result                                             |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Signup with valid name, email, and strong password                                                                                                       | `201`; employee profile returned                            |
+| Signup with email in mixed case, then repeat with normalized case                                                                                        | First succeeds; duplicate returns `409`                     |
+| Signup includes `role`, extra field, missing field, malformed email, whitespace-only name, short/weak password, or password over 72 UTF-8 bytes          | `400`; no account created                                   |
+| Concurrent signups use the same email                                                                                                                    | Exactly one account created; losing request gets `409`      |
+| Stored password is inspected through a database query                                                                                                    | Value is a bcrypt hash and differs from submitted plaintext |
+| Normal user queries, signup, login, and `/me` response are inspected                                                                                     | Password is not returned                                    |
+| Login with correct credentials                                                                                                                           | `200`; signed token and safe profile returned               |
+| Login with unknown email or wrong password                                                                                                               | Same generic `401` response                                 |
+| Login email casing/outer whitespace differs                                                                                                              | Normalized lookup succeeds                                  |
+| Login with missing/empty password or unknown fields                                                                                                      | `400`                                                       |
+| `/me` with a valid token                                                                                                                                 | `200`; profile and current database role returned           |
+| `/me` without Bearer token, malformed token, wrong algorithm/signature, missing subject/expiration, expired token, malformed subject ID, or deleted user | `401`                                                       |
 
 ## Authentication and role middleware
 
@@ -143,4 +143,3 @@ Remaining planned coverage includes seed-script behavior, concurrent duplicate s
 - Concurrent assignment, status, deletion/comment, and last-admin scenarios preserve the stated invariants.
 - Every endpoint returns the documented status and response shape.
 - No test execution is authorized by this plan; execution requires a separate explicit instruction.
-

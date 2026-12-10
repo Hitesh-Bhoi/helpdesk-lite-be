@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { paginationQueryFields, validatePaginationBounds } from "./pagination.validation";
+import {
+  paginationQueryFields,
+  validatePaginationBounds,
+} from "./pagination.validation";
 
 // Validation schemas for comment-related inputs (creating a comment and listing comments).
 export const createCommentSchema = z

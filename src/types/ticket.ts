@@ -5,6 +5,7 @@ export enum TicketStatus {
   RESOLVED = "resolved",
 }
 
+// Ticket priority is set by the employee and cannot be changed later; it does not affect ticket lifecycle.
 export enum TicketPriority {
   LOW = "low",
   MEDIUM = "medium",

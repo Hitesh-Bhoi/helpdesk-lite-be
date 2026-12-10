@@ -4,16 +4,16 @@ Ticket, assignment, status, and comment routes use these rules. Ownership and ro
 
 ## Permission matrix
 
-| Operation | Employee | Agent | Admin |
-| --- | --- | --- | --- |
-| Create ticket | Own requester only | Denied | Denied |
-| List tickets | Own tickets only | All tickets | All tickets |
-| Read a ticket | Own tickets only | Any ticket | Any ticket |
-| Add a comment | Own tickets only | Any ticket | Any ticket |
-| Delete a ticket | Own open tickets only | Denied | Denied |
-| Assign ticket to self | Denied | Allowed | Allowed |
-| Change ticket status | Denied | Allowed | Allowed |
-| Change user roles | Denied | Denied | Admin-only user API |
+| Operation             | Employee              | Agent       | Admin               |
+| --------------------- | --------------------- | ----------- | ------------------- |
+| Create ticket         | Own requester only    | Denied      | Denied              |
+| List tickets          | Own tickets only      | All tickets | All tickets         |
+| Read a ticket         | Own tickets only      | Any ticket  | Any ticket          |
+| Add a comment         | Own tickets only      | Any ticket  | Any ticket          |
+| Delete a ticket       | Own open tickets only | Denied      | Denied              |
+| Assign ticket to self | Denied                | Allowed     | Allowed             |
+| Change ticket status  | Denied                | Allowed     | Allowed             |
+| Change user roles     | Denied                | Denied      | Admin-only user API |
 
 ## Enforcement rules
 
@@ -32,9 +32,25 @@ Ticket, assignment, status, and comment routes use these rules. Ownership and ro
 Use the existing middleware with explicit role allowlists, for example:
 
 ```ts
-router.post("/", authenticate, authorizeRoles(UserRole.EMPLOYEE), validateBody(createTicketSchema), createTicket);
-router.patch("/:ticketId/assign", authenticate, authorizeRoles(UserRole.AGENT, UserRole.ADMIN), assignToSelf);
-router.patch("/:ticketId/status", authenticate, authorizeRoles(UserRole.AGENT, UserRole.ADMIN), updateStatus);
+router.post(
+  "/",
+  authenticate,
+  authorizeRoles(UserRole.EMPLOYEE),
+  validateBody(createTicketSchema),
+  createTicket,
+);
+router.patch(
+  "/:ticketId/assign",
+  authenticate,
+  authorizeRoles(UserRole.AGENT, UserRole.ADMIN),
+  assignToSelf,
+);
+router.patch(
+  "/:ticketId/status",
+  authenticate,
+  authorizeRoles(UserRole.AGENT, UserRole.ADMIN),
+  updateStatus,
+);
 ```
 
 Role checks do not replace ownership filters: employee list, detail, comment, and delete operations still need the requester condition in their database access.

@@ -12,7 +12,8 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
 
   try {
     const userId = verifyAccessToken(match[1]);
-    if (!mongoose.isValidObjectId(userId)) return next(new ApiError(401, "Invalid access token"));
+    if (!mongoose.isValidObjectId(userId))
+      return next(new ApiError(401, "Invalid access token"));
 
     // Read the user on each request so deleted accounts and role changes take effect immediately.
     const user = await User.findById(userId);

@@ -1,5 +1,5 @@
 import mongoose, { type HydratedDocument } from "mongoose";
-import { UserRole } from "../utils/types";
+import { UserRole } from "../types/types";
 import { hashPassword } from "../utils/password";
 
 export interface IUser {
@@ -70,4 +70,5 @@ userSchema.index({ role: 1, _id: 1 });
 userSchema.index({ createdAt: -1, _id: -1 });
 
 export const User =
-  (mongoose.models.User as mongoose.Model<IUser> | undefined) ?? mongoose.model<IUser>("User", userSchema);
+  (mongoose.models.User as mongoose.Model<IUser> | undefined) ??
+  mongoose.model<IUser>("User", userSchema);

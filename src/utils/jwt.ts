@@ -11,7 +11,11 @@ export const createAccessToken = (userId: string): string =>
 
 // Verify the access token and return the user ID from the token's subject claim.
 export const verifyAccessToken = (token: string): string => {
-  const payload = jwt.verify(token, process.env.JWT_SECRET || "development-secret", { algorithms: ["HS256"] });
+  const payload = jwt.verify(
+    token,
+    process.env.JWT_SECRET || "development-secret",
+    { algorithms: ["HS256"] },
+  );
   // Reject correctly signed tokens without an expiry as well as tokens with an invalid subject.
   if (
     typeof payload === "string" ||

@@ -1,5 +1,5 @@
 import mongoose, { type HydratedDocument, type Types } from "mongoose";
-import { TicketPriority, TicketStatus } from "../constants/ticket";
+import { TicketPriority, TicketStatus } from "../types/ticket";
 
 export interface ITicket {
   title: string;
@@ -75,4 +75,5 @@ ticketSchema.index({ title: "text" });
 // Text search is intentionally limited to ticket titles by the list query API.
 
 export const Ticket =
-  (mongoose.models.Ticket as mongoose.Model<ITicket> | undefined) ?? mongoose.model<ITicket>("Ticket", ticketSchema);
+  (mongoose.models.Ticket as mongoose.Model<ITicket> | undefined) ??
+  mongoose.model<ITicket>("Ticket", ticketSchema);

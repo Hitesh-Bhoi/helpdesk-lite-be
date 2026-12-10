@@ -29,13 +29,11 @@ export const createTicket: RequestHandler = async (
     req.user.id,
     req.body as CreateTicketInput,
   );
-  res
-    .status(201)
-    .json({
-      success: true,
-      message: "Ticket created successfully",
-      data: { ticket },
-    });
+  res.status(201).json({
+    success: true,
+    message: "Ticket created successfully",
+    data: { ticket },
+  });
 };
 
 export const listTickets: RequestHandler = async (
@@ -70,13 +68,11 @@ export const getTicket: RequestHandler = async (
     req.user.id,
     req.user.role,
   );
-  res
-    .status(200)
-    .json({
-      success: true,
-      message: "Ticket retrieved successfully",
-      data: { ticket },
-    });
+  res.status(200).json({
+    success: true,
+    message: "Ticket retrieved successfully",
+    data: { ticket },
+  });
 };
 
 export const deleteTicket: RequestHandler = async (
@@ -106,13 +102,11 @@ export const assignTicketToSelf: RequestHandler = async (
     getRequiredRouteParam(req, "ticketId"),
     req.user.id,
   );
-  res
-    .status(200)
-    .json({
-      success: true,
-      message: "Ticket assigned successfully",
-      data: { ticket },
-    });
+  res.status(200).json({
+    success: true,
+    message: "Ticket assigned successfully",
+    data: { ticket },
+  });
 };
 
 export const updateTicketStatus: RequestHandler = async (
@@ -127,13 +121,11 @@ export const updateTicketStatus: RequestHandler = async (
     getRequiredRouteParam(req, "ticketId"),
     status,
   );
-  res
-    .status(200)
-    .json({
-      success: true,
-      message: "Ticket status updated successfully",
-      data: { ticket },
-    });
+  res.status(200).json({
+    success: true,
+    message: "Ticket status updated successfully",
+    data: { ticket },
+  });
 };
 
 export const listTicketComments: RequestHandler = async (
@@ -171,11 +163,9 @@ export const createTicketComment: RequestHandler = async (
     req.user.role,
     req.body as CreateCommentInput,
   );
-  res
-    .status(201)
-    .json({
-      success: true,
-      message: "Comment created successfully",
-      data: { comment },
-    });
+  res.status(201).json({
+    success: true,
+    message: "Comment created successfully",
+    data: { comment },
+  });
 };

@@ -42,4 +42,5 @@ commentSchema.index({ ticket: 1, createdAt: 1, _id: 1 });
 // Supports chronological, paginated comments for a specific ticket.
 
 export const Comment =
-  (mongoose.models.Comment as mongoose.Model<IComment> | undefined) ?? mongoose.model<IComment>("Comment", commentSchema);
+  (mongoose.models.Comment as mongoose.Model<IComment> | undefined) ??
+  mongoose.model<IComment>("Comment", commentSchema);

@@ -4,7 +4,14 @@ import { comparePassword } from "../utils/password";
 import { createAccessToken } from "../utils/jwt";
 import { ApiError } from "../utils/api-error";
 
-const toSafeUser = (user: { id: string; name: string; email: string; role: string; createdAt: Date; updatedAt: Date }) => ({
+const toSafeUser = (user: {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  createdAt: Date;
+  updatedAt: Date;
+}) => ({
   id: user.id,
   name: user.name,
   email: user.email,
@@ -16,10 +23,15 @@ const toSafeUser = (user: { id: string; name: string; email: string; role: strin
 // Public signup deliberately omits role input so every new account starts as an employee.
 export const signup = async (input: SignupInput) => {
   const existingUser = await User.exists({ email: input.email });
-  if (existingUser) throw new ApiError(409, "An account with this email already exists");
+  if (existingUser)
+    throw new ApiError(409, "An account with this email already exists");
 
   // Role is deliberately omitted so public registration always uses the employee default.
-  const user = await User.create({ name: input.name, email: input.email, password: input.password });
+  const user = await User.create({
+    name: input.name,
+    email: input.email,
+    password: input.password,
+  });
   return toSafeUser(user);
 };
 

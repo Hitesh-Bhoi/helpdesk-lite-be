@@ -1,6 +1,9 @@
 import { z } from "zod";
-import { UserRole } from "../utils/types";
-import { paginationQueryFields, validatePaginationBounds } from "./pagination.validation";
+import { UserRole } from "../types/types";
+import {
+  paginationQueryFields,
+  validatePaginationBounds,
+} from "./pagination.validation";
 
 // Validation schemas for user-related inputs (updating user role and listing users).
 export const userIdParamsSchema = z

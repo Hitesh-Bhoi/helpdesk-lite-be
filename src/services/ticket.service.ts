@@ -1,15 +1,22 @@
-import { TicketPriority, TicketStatus } from "../constants/ticket";
+import { TicketPriority, TicketStatus } from "../types/ticket";
 import mongoose from "mongoose";
 import { Comment } from "../models/comment.model";
 import { Ticket, type ITicket } from "../models/ticket.model";
 import { ApiError } from "../utils/api-error";
-import { UserRole } from "../utils/types";
+import { UserRole } from "../types/types";
 import type { CreateCommentInput } from "../validations/comment.validation";
 import type { CommentListQuery } from "../validations/comment.validation";
-import type { CreateTicketInput, TicketListQuery, UpdateTicketStatusInput } from "../validations/ticket.validation";
+import type {
+  CreateTicketInput,
+  TicketListQuery,
+  UpdateTicketStatusInput,
+} from "../validations/ticket.validation";
 import { getPaginationMetadata } from "../utils/pagination";
 
-export const createTicket = async (requesterId: string, input: CreateTicketInput) =>
+export const createTicket = async (
+  requesterId: string,
+  input: CreateTicketInput,
+) =>
   // Requester identity comes from the verified token, not from client input.
   Ticket.create({
     title: input.title,
@@ -18,7 +25,11 @@ export const createTicket = async (requesterId: string, input: CreateTicketInput
     requester: requesterId,
   });
 
-export const listTickets = async (userId: string, role: UserRole, query: TicketListQuery) => {
+export const listTickets = async (
+  userId: string,
+  role: UserRole,
+  query: TicketListQuery,
+) => {
   const page = query.page ?? 1;
   const limit = query.limit ?? 10;
   const filter: mongoose.QueryFilter<ITicket> = {};
@@ -31,7 +42,8 @@ export const listTickets = async (userId: string, role: UserRole, query: TicketL
   if (query.priority) filter.priority = query.priority;
   if (query.search) filter.$text = { $search: query.search };
   if (query.assignedToMe === "true") {
-    if (role === UserRole.EMPLOYEE) throw new ApiError(403, "Employees cannot view agent assignment lists");
+    if (role === UserRole.EMPLOYEE)
+      throw new ApiError(403, "Employees cannot view agent assignment lists");
     filter.assignee = new mongoose.Types.ObjectId(userId);
   }
 
@@ -48,19 +60,30 @@ export const listTickets = async (userId: string, role: UserRole, query: TicketL
     Ticket.countDocuments(filter),
   ]);
 
-  return { tickets, pagination: getPaginationMetadata(page, limit, totalRecords) };
+  return {
+    tickets,
+    pagination: getPaginationMetadata(page, limit, totalRecords),
+  };
 };
 
-export const getTicket = async (ticketId: string, userId: string, role: UserRole) => {
-  const filter = role === UserRole.EMPLOYEE
-    ? { _id: ticketId, requester: userId }
-    : { _id: ticketId };
+export const getTicket = async (
+  ticketId: string,
+  userId: string,
+  role: UserRole,
+) => {
+  const filter =
+    role === UserRole.EMPLOYEE
+      ? { _id: ticketId, requester: userId }
+      : { _id: ticketId };
   const ticket = await Ticket.findOne(filter).lean();
   if (!ticket) throw new ApiError(404, "Ticket not found");
   return ticket;
 };
 
-export const deleteOwnOpenTicket = async (ticketId: string, requesterId: string) => {
+export const deleteOwnOpenTicket = async (
+  ticketId: string,
+  requesterId: string,
+) => {
   const session = await mongoose.startSession();
   let deleted = false;
 
@@ -71,7 +94,10 @@ export const deleteOwnOpenTicket = async (ticketId: string, requesterId: string)
         _id: ticketId,
         requester: requesterId,
         status: TicketStatus.OPEN,
-      }).select("_id").session(session).lean();
+      })
+        .select("_id")
+        .session(session)
+        .lean();
 
       if (!ticket) return false;
       await Comment.deleteMany({ ticket: ticket._id }).session(session);
@@ -102,13 +128,17 @@ export const assignTicketToSelf = async (ticketId: string, userId: string) => {
   throw new ApiError(409, "Ticket is already assigned to another user");
 };
 
-export const updateTicketStatus = async (ticketId: string, requestedStatus: UpdateTicketStatusInput["status"]) => {
+export const updateTicketStatus = async (
+  ticketId: string,
+  requestedStatus: UpdateTicketStatusInput["status"],
+) => {
   // Include the prior state in the update filter so concurrent requests cannot skip or reverse transitions.
-  const allowedCurrentStatuses = requestedStatus === TicketStatus.IN_PROGRESS
-    ? [TicketStatus.OPEN, TicketStatus.IN_PROGRESS]
-    : requestedStatus === TicketStatus.RESOLVED
-      ? [TicketStatus.IN_PROGRESS, TicketStatus.RESOLVED]
-      : [];
+  const allowedCurrentStatuses =
+    requestedStatus === TicketStatus.IN_PROGRESS
+      ? [TicketStatus.OPEN, TicketStatus.IN_PROGRESS]
+      : requestedStatus === TicketStatus.RESOLVED
+        ? [TicketStatus.IN_PROGRESS, TicketStatus.RESOLVED]
+        : [];
 
   const ticket = await Ticket.findOneAndUpdate(
     { _id: ticketId, status: { $in: allowedCurrentStatuses } },
@@ -117,13 +147,22 @@ export const updateTicketStatus = async (ticketId: string, requestedStatus: Upda
   );
   if (ticket) return ticket;
 
-  const existingTicket = await Ticket.findById(ticketId).select("status").lean();
+  const existingTicket = await Ticket.findById(ticketId)
+    .select("status")
+    .lean();
   if (!existingTicket) throw new ApiError(404, "Ticket not found");
   if (existingTicket.status === requestedStatus) return existingTicket;
-  throw new ApiError(409, `Ticket cannot transition from ${existingTicket.status} to ${requestedStatus}`);
+  throw new ApiError(
+    409,
+    `Ticket cannot transition from ${existingTicket.status} to ${requestedStatus}`,
+  );
 };
 
-const accessibleTicketFilter = (ticketId: string, userId: string, role: UserRole) =>
+const accessibleTicketFilter = (
+  ticketId: string,
+  userId: string,
+  role: UserRole,
+) =>
   // Combine ownership with the ticket ID so inaccessible employee tickets look like missing tickets.
   role === UserRole.EMPLOYEE
     ? { _id: ticketId, requester: userId }
@@ -135,7 +174,11 @@ export const listTicketComments = async (
   role: UserRole,
   query: CommentListQuery,
 ) => {
-  const ticket = await Ticket.findOne(accessibleTicketFilter(ticketId, userId, role)).select("_id").lean();
+  const ticket = await Ticket.findOne(
+    accessibleTicketFilter(ticketId, userId, role),
+  )
+    .select("_id")
+    .lean();
   if (!ticket) throw new ApiError(404, "Ticket not found");
 
   const page = query.page ?? 1;
@@ -152,7 +195,10 @@ export const listTicketComments = async (
     Comment.countDocuments({ ticket: ticket._id }),
   ]);
 
-  return { comments, pagination: getPaginationMetadata(page, limit, totalRecords) };
+  return {
+    comments,
+    pagination: getPaginationMetadata(page, limit, totalRecords),
+  };
 };
 
 export const createTicketComment = async (
@@ -167,7 +213,9 @@ export const createTicketComment = async (
   try {
     commentId = await session.withTransaction(async () => {
       // Validate access and insert in one transaction so a deleted/inaccessible ticket cannot gain a comment.
-      const ticket = await Ticket.findOne(accessibleTicketFilter(ticketId, userId, role))
+      const ticket = await Ticket.findOne(
+        accessibleTicketFilter(ticketId, userId, role),
+      )
         .select("_id")
         .session(session)
         .lean();
@@ -185,7 +233,9 @@ export const createTicketComment = async (
   }
 
   if (!commentId) throw new ApiError(500, "Unable to create comment");
-  const comment = await Comment.findById(commentId).populate("author", "name email role").lean();
+  const comment = await Comment.findById(commentId)
+    .populate("author", "name email role")
+    .lean();
   if (!comment) throw new ApiError(500, "Unable to retrieve created comment");
   return comment;
 };

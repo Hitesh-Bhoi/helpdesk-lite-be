@@ -1,4 +1,4 @@
-import type { UserRole } from "../utils/types";
+import type { UserRole } from "./types";
 
 declare global {
   namespace Express {

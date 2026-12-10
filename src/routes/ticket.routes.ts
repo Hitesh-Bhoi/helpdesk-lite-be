@@ -2,8 +2,13 @@ import { Router } from "express";
 import * as ticketController from "../controllers/ticket.controller";
 import { authenticate } from "../middlewares/authenticate.middleware";
 import { authorizeRoles } from "../middlewares/authorize-roles.middleware";
-import { validateBody, validateEmptyBody, validateParams, validateQuery } from "../middlewares/validate.middleware";
-import { UserRole } from "../utils/types";
+import {
+  validateBody,
+  validateEmptyBody,
+  validateParams,
+  validateQuery,
+} from "../middlewares/validate.middleware";
+import { UserRole } from "../types/types";
 import { createCommentSchema } from "../validations/comment.validation";
 import {
   createTicketSchema,
