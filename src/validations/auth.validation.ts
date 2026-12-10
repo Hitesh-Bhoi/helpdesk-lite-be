@@ -1,0 +1,31 @@
+import { z } from "zod";
+
+const passwordSchema = z
+  .string()
+  .min(8, "Password must be at least 8 characters long")
+  .refine((password) => new TextEncoder().encode(password).length <= 72, {
+    message: "Password must be no more than 72 bytes",
+  })
+  .refine((password) => /[a-z]/.test(password) && /[A-Z]/.test(password) && /\d/.test(password), {
+    message: "Password must include a lowercase letter, an uppercase letter, and a number",
+  });
+
+export const signupSchema = z
+  .object({
+    name: z.string().trim().min(2, "Name must be at least 2 characters long").max(100),
+    email: z.string().trim().email("Enter a valid email address").max(254).transform((email) => email.toLowerCase()),
+    password: passwordSchema,
+  })
+  .strict();
+
+export const loginSchema = z
+  .object({
+    email: z.string().trim().email("Enter a valid email address").max(254).transform((email) => email.toLowerCase()),
+    password: z.string().min(1, "Password is required").refine((password) => new TextEncoder().encode(password).length <= 72, {
+      message: "Password must be no more than 72 bytes",
+    }),
+  })
+  .strict();
+
+export type SignupInput = z.infer<typeof signupSchema>;
+export type LoginInput = z.infer<typeof loginSchema>;
